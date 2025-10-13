@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Color Picker</title>
+  <style>
+    :root {
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --secondary: #00b894;
+      --background: #f8f9fa;
+      --surface: #ffffff;
+      --text: #2d3436;
+      --text-light: #636e72;
+      --border: #dfe6e9;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 260px;
+      padding: 16px;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--background);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .format-tabs {
+      display: flex;
+      background: #f0f2f5;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .format-tab {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .format-tab:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .format-tab.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      font-weight: 600;
+    }
+
+    .format-tab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .color-display {
+      width: 100%;
+      height: 80px;
+      margin: 12px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .color-value-container {
+      position: relative;
+      margin: 8px 0 4px 0;
+    }
+
+    .color-value {
+      width: 100%;
+      padding: 10px 90px 10px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+
+    .pantone-display {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 12px;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 4px;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: help;
+    }
+
+    .copy-btn {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      padding: 6px 10px;
+      background: linear-gradient(135deg, #00b894, #55efc4);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .copy-btn:active {
+      transform: translateY(0);
+    }
+
+    .pick-color-btn {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pick-color-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .color-history, .scheme-colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .color-scheme {
+      margin-bottom: 12px;
+    }
+
+    .scheme-name {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .color-swatch, .history-color {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 4px var(--shadow);
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .color-swatch::after, .history-color::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      pointer-events: none;
+    }
+
+    .color-swatch {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .color-swatch:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px var(--shadow);
+    }
+
+    .color-tooltip {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .clear-history-btn {
+      width: 100%;
+      padding: 8px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #ff7675, #fd79a8);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .clear-history-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0.6; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .color-display, .color-swatch, .history-color {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    /* Loading state */
+    .loading {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loading::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.6),
+        transparent
+      );
+      animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+  </style>
+</head>
+<body>
+  <h2>🎨 Color Picker</h2>
+  
+  <div class="format-tabs">
+    <button class="format-tab active" data-format="hex">HEX</button>
+    <button class="format-tab" data-format="rgb">RGB</button>
+    <button class="format-tab" data-format="hsl">HSL</button>
+  </div>
+  
+  <button id="pickColorBtn" class="pick-color-btn">🎨 Pick a Color</button>
+  
+  <div class="color-display" id="colorDisplay"></div>
+  
+  <div class="color-value-container">
+    <input type="text" id="colorValue" class="color-value" readonly>
+    <button id="copyBtn" class="copy-btn">Copy</button>
+  </div>
+  
+  <div id="pantoneDisplay" class="pantone-display" title="Closest Pantone color"></div>
+  
+  <div class="section">
+    <div class="section-title">Color Schemes</div>
+    <div id="colorSchemes" class="color-schemes">
+      <!-- Color schemes will be added here -->
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Recent Colors</div>
+    <div id="colorHistory" class="color-history">
+      <!-- History items will be added here -->
+    </div>
+    <button id="clearHistoryBtn" class="clear-history-btn">🗑️ Clear History</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
